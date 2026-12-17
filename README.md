@@ -92,3 +92,15 @@ python classify_mail_svm.py --predict new_mails.csv --model mail_svm_model.jobli
 ```bash
 python classify_mail_svm.py --predict new_mails.csv --model mail_svm_model.joblib --review-margin 0.3
 ```
+
+## ロジスティック回帰による分類
+
+`classify_mail_logreg.py` は、件名と本文を文字 n-gram のTF-IDFに変換し、scikit-learnのロジスティック回帰で分類します。ほかの分類スクリプトと同じCSV形式を使い、分類レポートと混同行列の表示、モデル保存、新しいメールの予測に対応します。予測時は上位2カテゴリの確率差が既定値 `0.10` 未満なら「要確認」にします。`--review-margin` で変更できます。
+
+損失関数はこのスクリプトでは明示的に計算せず、学習時にscikit-learnの`LogisticRegression`がロジスティック損失（多クラスの場合は交差エントロピー損失）と正則化項を含む目的関数を最小化します。この実装では正則化を有効にしており、既定値のL2正則化と`C=1.0`を使用しています。`C`の値が小さいほど正則化が強くなり、`C=1.0`は正則化項の係数が概ね`1/C`です。クラス重みは`class_weight=None`のため調整しません。
+
+```bash
+python classify_mail_logreg.py --samples mail_samples.csv --answers mail_answer_key.csv --model-out mail_logreg_model.joblib
+python classify_mail_logreg.py --predict new_mails.csv --model mail_logreg_model.joblib --predictions-out predictions.csv
+```
+
